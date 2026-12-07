@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bé Học Phép Cộng Trong Phạm Vi 10 | Cô Tuyết Tsmartkids</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    body {
+      font-family: 'Nunito', sans-serif;
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+      background: linear-gradient(180deg, #bae6fd 0%, #e0f2fe 55%, #bbf7d0 55%, #86efac 100%);
+      min-height: 100vh;
+    }
+
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-7px); }
+    }
+    @keyframes popIn {
+      0% { transform: scale(0.4); opacity: 0; }
+      70% { transform: scale(1.12); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    @keyframes jumpCelebrate {
+      0%, 100% { transform: translateY(0) scale(1); }
+      35% { transform: translateY(-20px) scale(1.08) rotate(-4deg); }
+      70% { transform: translateY(-8px) scale(1.03) rotate(4deg); }
+    }
+    @keyframes shakeWrong {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-8px); }
+      75% { transform: translateX(8px); }
+    }
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(249, 115, 22, 0.55); }
+      50% { box-shadow: 0 0 0 12px rgba(249, 115, 22, 0); }
+    }
+
+    .anim-float { animation: floatSlow 3.2s ease-in-out infinite; }
+    .anim-pop { animation: popIn 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }
+    .anim-jump { animation: jumpCelebrate 0.65s ease-in-out infinite; }
+    .anim-shake { animation: shakeWrong 0.35s ease-in-out; }
+    .anim-pulse-btn { animation: pulseGlow 1.8s infinite; }
+
+    .btn-3d {
+      transition: all 0.14s ease;
+      box-shadow: 0 6px 0 rgba(0, 0, 0, 0.18);
+    }
+    .btn-3d:active:not(:disabled) {
+      transform: translateY(4px);
+      box-shadow: 0 2px 0 rgba(0, 0, 0, 0.18);
+    }
+    .btn-3d:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    .confetti-piece {
+      position: fixed;
+      width: 12px;
+      height: 12px;
+      border-radius: 3px;
+      pointer-events: none;
+      z-index: 9999;
+      animation: confettiFall 1.7s ease-out forwards;
+    }
+    @keyframes confettiFall {
+      0% { transform: translateY(-20px) rotate(0deg) scale(1); opacity: 1; }
+      100% { transform: translateY(85vh) rotate(720deg) scale(0.6); opacity: 0; }
+    }
+  </style>
+</head>
+<body class="flex flex-col justify-between min-h-screen">
+
+  <!-- THANH TIÊU ĐỀ & CHỌN CẤP ĐỘ -->
+  <header class="relative z-20 bg-white/95 backdrop-blur-md shadow-md border-b-4 border-amber-300 px-4 md:px-8 py-3">
+    <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-3">
+      <!-- Thương hiệu -->
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-orange-400 to-rose-500 flex items-center justify-center text-white text-2xl font-black shadow">
+          ➕
+        </div>
+        <div>
+          <div class="text-xs font-extrabold text-orange-600 uppercase tracking-wider">
+            Cô Tuyết Tsmartkids • Toán Mầm Non
+          </div>
+          <h1 class="text-lg md:text-xl font-black text-slate-800">
+            Phép Cộng Trong Phạm Vi 10
+          </h1>
+        </div>
+      </div>
+
+      <!-- Chuyển đổi 2 Cấp độ -->
+      <div class="flex items-center gap-2 bg-slate-100 p-1.5 rounded-2xl border-2 border-slate-200">
+        <button id="tab-level-1" onclick="switchLevel(1)" class="px-4 py-2 rounded-xl font-black text-sm md:text-base transition-all bg-emerald-500 text-white shadow">
+          🍎 Cấp độ 1: Trực quan
+        </button>
+        <button id="tab-level-2" onclick="switchLevel(2)" class="px-4 py-2 rounded-xl font-black text-sm md:text-base transition-all text-slate-700 hover:bg-white">
+          🔢 Cấp độ 2: Số + Số
+        </button>
+      </div>
+
+      <!-- Âm thanh & Điểm sao -->
+      <div class="flex items-center gap-2.5">
+        <div class="px-3.5 py-1.5 rounded-xl bg-amber-100 border-2 border-amber-300 text-amber-800 font-black text-base flex items-center gap-1.5">
+          <span>⭐</span>
+          <span id="star-count">0</span>
+        </div>
+        <button id="btn-sfx" onclick="toggleSfx()" class="btn-3d px-3 py-2 rounded-xl bg-sky-500 hover:bg-sky-600 text-white font-bold text-sm">
+          <span id="sfx-icon">🔊</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- SÂN KHẤU TRÒ CHƠI CHÍNH -->
+  <main id="game-stage" class="relative z-10 flex-1 flex flex-col items-center justify-center px-3 md:px-6 py-4 max-w-6xl w-full mx-auto">
+    <!-- Render động theo cấp độ -->
+  </main>
+
+  <!-- CHÂN TRANG ĐIỀU KHIỂN NHANH -->
+  <footer class="relative z-20 bg-white/90 border-t-4 border-emerald-400 px-4 py-2.5">
+    <div class="max-w-6xl mx-auto flex items-center justify-between">
+      <button onclick="resetCurrentLevel()" class="btn-3d px-4 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 font-extrabold text-sm md:text-base">
+        🔄 Chơi lại từ đầu
+      </button>
+      <div id="progress-dots" class="flex items-center gap-2"></div>
+      <button id="btn-next-q" onclick="nextQuestion()" class="btn-3d px-5 py-2 rounded-xl bg-orange-500 hover:bg-orange-600 text-white font-extrabold text-sm md:text-base">
+        Câu tiếp ➡️
+      </button>
+    </div>
+  </footer>
+
+  <script>
+    // ==========================================
+    // 1. ÂM THANH & GIỌNG ĐỌC TIẾNG VIỆT
+    // ==========================================
+    let sfxEnabled = true;
+    let audioCtx = null;
+
+    function initAudio() {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+    }
+
+    function toggleSfx() {
+      sfxEnabled = !sfxEnabled;
+      document.getElementById('sfx-icon').textContent = sfxEnabled ? '🔊' : '🔇';
+      if (sfxEnabled) playSound('ting');
+    }
+
+    function playSound(type) {
+      if (!sfxEnabled) return;
+      try {
+        initAudio();
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        if (type === 'pop') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(340, now);
+          osc.frequency.exponentialRampToValueAtTime(680, now + 0.12);
+          gain.gain.setValueAtTime(0.24, now);
+          gain.gain.exponentialRampToValueAtTime(0.01, now + 0.13);
+          osc.start(now);
+          osc.stop(now + 0.14);
+        } else if (type === 'whoosh') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(240, now);
+          osc.frequency.exponentialRampToValueAtTime(560, now + 0.24);
+          gain.gain.setValueAtTime(0.2, now);
+          gain.gain.exponentialRampToValueAtTime(0.01, now + 0.25);
+          osc.start(now);
+          osc.stop(now + 0.26);
+        } else if (type === 'ting') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(600, now);
+          osc.frequency.setValueAtTime(900, now + 0.08);
+          gain.gain.setValueAtTime(0.22, now);
+          gain.gain.exponentialRampToValueAtTime(0.01, now + 0.3);
+          osc.start(now);
+          osc.stop(now + 0.31);
+        } else if (type === 'win') {
+          const notes = [523.25, 659.25, 783.99, 1046.50];
+          notes.forEach((f, i) => {
+            const o = audioCtx.createOscillator();
+            const g = audioCtx.createGain();
+            o.connect(g);
+            g.connect(audioCtx.destination);
+            o.type = 'triangle';
+            o.frequency.setValueAtTime(f, now + i * 0.09);
+            g.gain.setValueAtTime(0.22, now + i * 0.09);
+            g.gain.exponentialRampToValueAtTime(0.01, now + i * 0.09 + 0.32);
+            o.start(now + i * 0.09);
+            o.stop(now + i * 0.09 + 0.33);
+          });
+        } else if (type === 'wrong') {
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(190, now);
+          osc.frequency.linearRampToValueAtTime(135, now + 0.22);
+          gain.gain.setValueAtTime(0.15, now);
+          gain.gain.exponentialRampToValueAtTime(0.01, now + 0.23);
+          osc.start(now);
+          osc.stop(now + 0.24);
+        }
+      } catch (e) {}
+    }
+
+    function speakVietnamese(text) {
+      if (!('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = 'vi-VN';
+      u.rate = 0.92;
+      u.pitch = 1.15;
+      window.speechSynthesis.speak(u);
+    }
+
+    function launchConfetti() {
+      const colors = ['#f97316', '#ec4899', '#0ea5e9', '#22c55e', '#eab308', '#a855f7'];
+      for (let i = 0; i < 40; i++) {
+        const el = document.createElement('div');
+        el.className = 'confetti-piece';
+        el.style.left = Math.random() * 100 + 'vw';
+        el.style.top = '-10px';
+        el.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+        el.style.animationDuration = (1.1 + Math.random() * 0.9) + 's';
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 2100);
+      }
+    }
+
+    // ==========================================
+    // 2. ĐỒ HỌA SVG NHÂN VẬT & VẬT PHẨM TRỰC QUAN
+    // ==========================================
+    function svgBlueBunny(size = 96, celebrate = false) {
+      return `
+        <svg width="${size}" height="${size}" viewBox="0 0 140 150" class="drop-shadow-md ${celebrate ? 'anim-jump' : 'anim-float'}">
+          <ellipse cx="52" cy="34" rx="11" ry="28" transform="rotate(-10 52 34)" fill="#38bdf8" stroke="#0369a1" stroke-width="3.5"/>
+          <ellipse cx="52" cy="34" rx="5.5" ry="20" transform="rotate(-10 52 34)" fill="#bae6fd"/>
+          <ellipse cx="88" cy="34" rx="11" ry="28" transform="rotate(10 88 34)" fill="#38bdf8" stroke="#0369a1" stroke-width="3.5"/>
+          <ellipse cx="88" cy="34" rx="5.5" ry="20" transform="rotate(10 88 34)" fill="#bae6fd"/>
+          <ellipse cx="70" cy="112" rx="28" ry="26" fill="#7dd3fc" stroke="#0369a1" stroke-width="3.5"/>
+          <path d="M48 104 L92 104 L88 134 L52 134 Z" fill="#0284c7" stroke="#0369a1" stroke-width="3" stroke-linejoin="round"/>
+          <circle cx="70" cy="74" r="30" fill="#7dd3fc" stroke="#0369a1" stroke-width="3.5"/>
+          <circle cx="59" cy="70" r="4" fill="#0f172a"/>
+          <circle cx="81" cy="70" r="4" fill="#0f172a"/>
+          <circle cx="60.5" cy="68.5" r="1.5" fill="#ffffff"/>
+          <circle cx="82.5" cy="68.5" r="1.5" fill="#ffffff"/>
+          <ellipse cx="52" cy="78" rx="5" ry="3" fill="#f472b6" opacity="0.6"/>
+          <ellipse cx="88" cy="78" rx="5" ry="3" fill="#f472b6" opacity="0.6"/>
+          <polygon points="67,76 73,76 70,80" fill="#ec4899"/>
+          <path d="M63 83 Q70 89 77 83" fill="none" stroke="#0f172a" stroke-width="2.5" stroke-linecap="round"/>
+        </svg>
+      `;
+    }
+
+    function svgPinkBunny(size = 96, celebrate = false) {
+      return `
+        <svg width="${size}" height="${size}" viewBox="0 0 140 150" class="drop-shadow-md ${celebrate ? 'anim-jump' : 'anim-float'}" style="animation-delay:0.3s;">
+          <ellipse cx="52" cy="34" rx="11" ry="28" transform="rotate(-10 52 34)" fill="#f472b6" stroke="#9d174d" stroke-width="3.5"/>
+          <ellipse cx="52" cy="34" rx="5.5" ry="20" transform="rotate(-10 52 34)" fill="#fbcfe8"/>
+          <ellipse cx="88" cy="34" rx="11" ry="28" transform="rotate(10 88 34)" fill="#f472b6" stroke="#9d174d" stroke-width="3.5"/>
+          <ellipse cx="88" cy="34" rx="5.5" ry="20" transform="rotate(10 88 34)" fill="#fbcfe8"/>
+          <polygon points="84,48 96,42 96,54" fill="#facc15" stroke="#ca8a04" stroke-width="2"/>
+          <polygon points="84,48 72,42 72,54" fill="#facc15" stroke="#ca8a04" stroke-width="2"/>
+          <circle cx="84" cy="48" r="3.5" fill="#f97316"/>
+          <ellipse cx="70" cy="112" rx="28" ry="26" fill="#f9a8d4" stroke="#9d174d" stroke-width="3.5"/>
+          <path d="M46 102 L94 102 L100 134 L40 134 Z" fill="#ec4899" stroke="#9d174d" stroke-width="3" stroke-linejoin="round"/>
+          <circle cx="70" cy="74" r="30" fill="#f9a8d4" stroke="#9d174d" stroke-width="3.5"/>
+          <circle cx="59" cy="70" r="4" fill="#0f172a"/>
+          <circle cx="81" cy="70" r="4" fill="#0f172a"/>
+          <circle cx="60.5" cy="68.5" r="1.5" fill="#ffffff"/>
+          <circle cx="82.5" cy="68.5" r="1.5" fill="#ffffff"/>
+          <ellipse cx="52" cy="78" rx="5" ry="3" fill="#e11d48" opacity="0.45"/>
+          <ellipse cx="88" cy="78" rx="5" ry="3" fill="#e11d48" opacity="0.45"/>
+          <polygon points="67,76 73,76 70,80" fill="#be185d"/>
+          <path d="M63 83 Q70 89 77 83" fill="none" stroke="#0f172a" stroke-width="2.5" stroke-linecap="round"/>
+        </svg>
+      `;
+    }
+
+    // Vật phẩm trực quan tươi sáng cho Cấp độ 1
+    function renderItemIcon(itemType, size = 46) {
+      const icons = {
+        carrot: `<svg width="${size}" height="${size}" viewBox="0 0 100 100" class="drop-shadow-sm">
+          <path d="M50 32 C38 12, 22 16, 44 34" fill="#22c55e" stroke="#15803d" stroke-width="3"/>
+          <path d="M50 32 C48 8, 56 8, 52 33" fill="#4ade80" stroke="#15803d" stroke-width="3"/>
+          <path d="M50 32 C62 12, 78 16, 56 34" fill="#22c55e" stroke="#15803d" stroke-width="3"/>
+          <path d="M33 36 C33 27, 67 27, 67 36 C67 56, 56 86, 50 92 C44 86, 33 56, 33 36 Z" fill="#f97316" stroke="#c2410c" stroke-width="3.5"/>
+        </svg>`,
+        apple: `<svg width="${size}" height="${size}" viewBox="0 0 100 100" class="drop-shadow-sm">
+          <path d="M50 28 Q54 14 66 16" fill="none" stroke="#78350f" stroke-width="4" stroke-linecap="round"/>
+          <ellipse cx="42" cy="18" rx="11" ry="6" transform="rotate(-25 42 18)" fill="#22c55e" stroke="#15803d" stroke-width="2.5"/>
+          <path d="M50 32 C28 24, 18 46, 24 68 C30 86, 44 90, 50 85 C56 90, 70 86, 76 68 C82 46, 72 24, 50 32 Z" fill="#ef4444" stroke="#b91c1c" stroke-width="3.5"/>
+          <ellipse cx="36" cy="46" rx="5" ry="9" transform="rotate(-15 36 46)" fill="#fca5a5" opacity="0.7"/>
+        </svg>`,
+        strawberry: `<svg width="${size}" height="${size}" viewBox="0 0 100 100" class="drop-shadow-sm">
+          <path d="M26 36 C26 24, 74 24, 74 36 C74 58, 58 84, 50 90 C42 84, 26 58, 26 36 Z" fill="#f43f5e" stroke="#be123c" stroke-width="3.5"/>
+          <path d="M30 30 L50 38 L70 30 L58 20 L42 20 Z" fill="#22c55e" stroke="#15803d" stroke-width="2.5"/>
+          <circle cx="40" cy="48" r="2.5" fill="#fde047"/><circle cx="60" cy="48" r="2.5" fill="#fde047"/>
+          <circle cx="50" cy="60" r="2.5" fill="#fde047"/><circle cx="43" cy="72" r="2.5" fill="#fde047"/>
+          <circle cx="57" cy="72" r="2.5" fill="#fde047"/>
+        </svg>`,
+        star: `<svg width="${size}" height="${size}" viewBox="0 0 100 100" class="drop-shadow-sm">
+          <polygon points="50,12 61,36 88,39 68,57 74,84 50,70 26,84 32,57 12,39 39,36" fill="#facc15" stroke="#ca8a04" stroke-width="3.5" stroke-linejoin="round"/>
+        </svg>`,
+        flower: `<svg width="${size}" height="${size}" viewBox="0 0 100 100" class="drop-shadow-sm">
+          <circle cx="50" cy="26" r="15" fill="#f472b6" stroke="#db2777" stroke-width="3"/>
+          <circle cx="74" cy="44" r="15" fill="#f472b6" stroke="#db2777" stroke-width="3"/>
+          <circle cx="65" cy="72" r="15" fill="#f472b6" stroke="#db2777" stroke-width="3"/>
+          <circle cx="35" cy="72" r="15" fill="#f472b6" stroke="#db2777" stroke-width="3"/>
+          <circle cx="26" cy="44" r="15" fill="#f472b6" stroke="#db2777" stroke-width="3"/>
+          <circle cx="50" cy="50" r="14" fill="#facc15" stroke="#ca8a04" stroke-width="3"/>
+        </svg>`,
+        orange: `<svg width="${size}" height="${size}" viewBox="0 0 100 100" class="drop-shadow-sm">
+          <circle cx="50" cy="55" r="32" fill="#fb923c" stroke="#c2410c" stroke-width="3.5"/>
+          <ellipse cx="58" cy="22" rx="12" ry="6" transform="rotate(-20 58 22)" fill="#22c55e" stroke="#15803d" stroke-width="2.5"/>
+          <circle cx="40" cy="45" r="2" fill="#fed7aa"/><circle cx="60" cy="62" r="2" fill="#fed7aa"/>
+        </svg>`
+      };
+      return icons[itemType] || icons.carrot;
+    }
+
+    // ==========================================
+    // 3. DỮ LIỆU CÂU HỎI CHO 2 CẤP ĐỘ
+    // ==========================================
+    const level1Questions = [
+      { a: 3, b: 2, ans: 5, item: 'carrot', options: [4, 5, 6] },
+      { a: 4, b: 3, ans: 7, item: 'apple', options: [6, 7, 8] },
+      { a: 5, b: 3, ans: 8, item: 'strawberry', options: [7, 8, 9] },
+      { a: 6, b: 3, ans: 9, item: 'flower', options: [8, 9, 10] },
+      { a: 5, b: 5, ans: 10, item: 'star', options: [8, 9, 10] },
+      { a: 4, b: 6, ans: 10, item: 'orange', options: [9, 10, 7] }
+    ];
+
+    const level2Questions = [
+      { a: 2, b: 4, ans: 6, options: [5, 6, 7, 8] },
+      { a: 5, b: 2, ans: 7, options: [6, 7, 8, 9] },
+      { a: 4, b: 4, ans: 8, options: [6, 7, 8, 9] },
+      { a: 6, b: 3, ans: 9, options: [7, 8, 9, 10] },
+      { a: 7, b: 3, ans: 10, options: [8, 9, 10, 6] },
+      { a: 5, b: 4, ans: 9, options: [8, 9, 10, 7] },
+      { a: 6, b: 4, ans: 10, options: [8, 9, 10, 7] },
+      { a: 8, b: 2, ans: 10, options: [9, 10, 7, 8] }
+    ];
+
+    let state = {
+      level: 1,
+      qIndex: 0,
+      stars: 0,
+      merged: false,
+      answered: false,
+      wrongChoice: null
+    };
+
+    // ==========================================
+    // 4. LOGIC CHUYỂN CẤP ĐỘ & TƯƠNG TÁC
+    // ==========================================
+    function switchLevel(lvl) {
+      state.level = lvl;
+      state.qIndex = 0;
+      state.merged = false;
+      state.answered = false;
+      state.wrongChoice = null;
+      playSound('pop');
+
+      const tab1 = document.getElementById('tab-level-1');
+      const tab2 = document.getElementById('tab-level-2');
+      if (lvl === 1) {
+        tab1.className = 'px-4 py-2 rounded-xl font-black text-sm md:text-base transition-all bg-emerald-500 text-white shadow';
+        tab2.className = 'px-4 py-2 rounded-xl font-black text-sm md:text-base transition-all text-slate-700 hover:bg-white';
+      } else {
+        tab2.className = 'px-4 py-2 rounded-xl font-black text-sm md:text-base transition-all bg-sky-600 text-white shadow';
+        tab1.className = 'px-4 py-2 rounded-xl font-black text-sm md:text-base transition-all text-slate-700 hover:bg-white';
+      }
+
+      renderGame();
+    }
+
+    function resetCurrentLevel() {
+      state.qIndex = 0;
+      state.merged = false;
+      state.answered = false;
+      state.wrongChoice = null;
+      playSound('pop');
+      renderGame();
+    }
+
+    function nextQuestion() {
+      const list = state.level === 1 ? level1Questions : level2Questions;
+      if (state.qIndex < list.length - 1) {
+        state.qIndex++;
+        state.merged = false;
+        state.answered = false;
+        state.wrongChoice = null;
+        playSound('pop');
+        renderGame();
+      } else if (state.level === 1) {
+        switchLevel(2);
+      }
+    }
+
+    function jumpToQuestion(idx) {
+      state.qIndex = idx;
+      state.merged = false;
+      state.answered = false;
+      state.wrongChoice = null;
+      playSound('pop');
+      renderGame();
+    }
+
+    function triggerMerge() {
+      if (state.merged) return;
+      state.merged = true;
+      playSound('whoosh');
+      renderGame();
+    }
+
+    function selectAnswer(choice) {
+      if (state.answered) return;
+      const list = state.level === 1 ? level1Questions : level2Questions;
+      const q = list[state.qIndex];
+
+      if (choice === q.ans) {
+        state.answered = true;
+        state.merged = true;
+        state.wrongChoice = null;
+        state.stars++;
+        document.getElementById('star-count').textContent = state.stars;
+        playSound('win');
+        launchConfetti();
+        speakVietnamese(`${q.a} cộng ${q.b} bằng ${q.ans}!`);
+      } else {
+        state.wrongChoice = choice;
+        playSound('wrong');
+        speakVietnamese('Chưa đúng rồi, bé thử tính lại nhé!');
+      }
+      renderGame();
+    }
+
+    // ==========================================
+    // 5. RENDER GIAO DIỆN 2 CẤP ĐỘ
+    // ==========================================
+    function renderGame() {
+      const list = state.level === 1 ? level1Questions : level2Questions;
+      const q = list[state.qIndex];
+      const stage = document.getElementById('game-stage');
+
+      // Cập nhật thanh chấm tiến trình
+      const dotsEl = document.getElementById('progress-dots');
+      dotsEl.innerHTML = list.map((_, idx) => `
+        <button onclick="jumpToQuestion(${idx})" class="w-8 h-8 rounded-full font-black text-sm transition-all ${
+          idx === state.qIndex
+            ? 'bg-orange-500 text-white scale-110 shadow'
+            : 'bg-slate-200 hover:bg-slate-300 text-slate-700'
+        }">${idx + 1}</button>
+      `).join('');
+
+      const nextBtn = document.getElementById('btn-next-q');
+      if (state.qIndex === list.length - 1 && state.level === 2) {
+        nextBtn.disabled = true;
+      } else {
+        nextBtn.disabled = false;
+        nextBtn.innerHTML = (state.qIndex === list.length - 1 && state.level === 1)
+          ? 'Sang Cấp độ 2 ➡️'
+          : 'Câu tiếp ➡️';
+      }
+
+      if (state.level === 1) {
+        renderLevel1(stage, q);
+      } else {
+        renderLevel2(stage, q);
+      }
+    }
+
+    // --- CẤP ĐỘ 1: TRỰC QUAN ĐẾM GỘP ---
+    function renderLevel1(stage, q) {
+      stage.innerHTML = `
+        <div class="w-full max-w-5xl bg-white/95 rounded-3xl p-4 md:p-6 border-4 border-emerald-400 shadow-2xl flex flex-col gap-4 anim-pop">
+          <!-- Thanh trạng thái câu hỏi -->
+          <div class="flex items-center justify-between">
+            <span class="px-4 py-1 rounded-full bg-emerald-100 text-emerald-800 font-black text-sm md:text-base">
+              🍎 CẤP ĐỘ 1: TRỰC QUAN • CÂU ${state.qIndex + 1}/${level1Questions.length}
+            </span>
+            <button onclick="speakVietnamese('${q.a} cộng ${q.b} bằng mấy?')" class="btn-3d px-3.5 py-1.5 rounded-xl bg-amber-400 text-slate-900 font-black text-sm">
+              🔊 Nghe phép tính
+            </button>
+          </div>
+
+          <!-- Khu vực 2 giỏ trực quan hoặc Đĩa gộp chung -->
+          ${!state.merged ? `
+            <div class="grid grid-cols-1 md:grid-cols-11 gap-3 items-center">
+              <!-- Giỏ trái -->
+              <div class="md:col-span-5 bg-sky-50 rounded-3xl p-4 border-4 border-sky-300 flex flex-col items-center">
+                <div class="min-h-[115px] flex flex-wrap items-center justify-center gap-2">
+                  ${Array.from({ length: q.a }).map(() => `<div class="anim-pop">${renderItemIcon(q.item, 52)}</div>`).join('')}
+                </div>
+                <div class="mt-2 w-14 h-14 rounded-2xl bg-sky-500 text-white font-black text-3xl flex items-center justify-center shadow">
+                  ${q.a}
+                </div>
+              </div>
+
+              <!-- Dấu cộng & Nút Gộp lại -->
+              <div class="md:col-span-1 flex flex-col items-center justify-center gap-2">
+                <span class="text-5xl font-black text-orange-500">+</span>
+              </div>
+
+              <!-- Giỏ phải -->
+              <div class="md:col-span-5 bg-pink-50 rounded-3xl p-4 border-4 border-pink-300 flex flex-col items-center">
+                <div class="min-h-[115px] flex flex-wrap items-center justify-center gap-2">
+                  ${Array.from({ length: q.b }).map(() => `<div class="anim-pop">${renderItemIcon(q.item, 52)}</div>`).join('')}
+                </div>
+                <div class="mt-2 w-14 h-14 rounded-2xl bg-pink-500 text-white font-black text-3xl flex items-center justify-center shadow">
+                  ${q.b}
+                </div>
+              </div>
+            </div>
+
+            <div class="flex justify-center">
+              <button onclick="triggerMerge()" class="btn-3d anim-pulse-btn px-7 py-2.5 rounded-2xl bg-orange-500 hover:bg-orange-600 text-white font-black text-lg flex items-center gap-2">
+                <span>👐</span>
+                <span>Gộp lại để đếm</span>
+              </button>
+            </div>
+          ` : `
+            <!-- Đĩa gộp chung trực quan -->
+            <div class="bg-amber-50 rounded-3xl p-4 border-4 border-amber-400 flex flex-col items-center anim-pop">
+              <div class="flex flex-wrap items-center justify-center gap-2.5 min-h-[115px]">
+                ${Array.from({ length: q.a }).map(() => `<div class="anim-pop">${renderItemIcon(q.item, 54)}</div>`).join('')}
+                <div class="w-1 h-12 bg-amber-300 mx-1 rounded-full"></div>
+                ${Array.from({ length: q.b }).map(() => `<div class="anim-pop">${renderItemIcon(q.item, 54)}</div>`).join('')}
+              </div>
+            </div>
+          `}
+
+          <!-- Thanh Phép tính số tương ứng -->
+          <div class="bg-slate-50 rounded-3xl py-3 px-4 border-3 border-slate-200 flex items-center justify-center gap-3 md:gap-5">
+            <span class="w-16 h-16 md:w-20 md:h-20 rounded-2xl bg-sky-500 text-white font-black text-4xl md:text-5xl flex items-center justify-center shadow">${q.a}</span>
+            <span class="text-4xl md:text-5xl font-black text-orange-500">+</span>
+            <span class="w-16 h-16 md:w-20 md:h-20 rounded-2xl bg-pink-500 text-white font-black text-4xl md:text-5xl flex items-center justify-center shadow">${q.b}</span>
+            <span class="text-4xl md:text-5xl font-black text-slate-600">=</span>
+            <span class="w-16 h-16 md:w-20 md:h-20 rounded-2xl ${
+              state.answered
+                ? 'bg-emerald-500 text-white border-4 border-emerald-700 anim-jump'
+                : 'bg-yellow-200 text-amber-700 border-4 border-dashed border-amber-500'
+            } font-black text-4xl md:text-5xl flex items-center justify-center shadow">
+              ${state.answered ? q.ans : '?'}
+            </span>
+          </div>
+
+          <!-- Các thẻ số đáp án -->
+          <div class="flex items-center justify-center gap-4 md:gap-6 pt-1">
+            ${q.options.map(opt => {
+              const isCorrect = state.answered && opt === q.ans;
+              const isWrong = state.wrongChoice === opt;
+              return `
+                <button onclick="selectAnswer(${opt})"
+                  class="btn-3d w-24 h-20 md:w-28 md:h-24 rounded-3xl font-black text-4xl md:text-5xl transition-all ${
+                    isCorrect
+                      ? 'bg-emerald-500 text-white border-4 border-emerald-700 scale-110'
+                      : isWrong
+                        ? 'bg-rose-500 text-white border-4 border-rose-700 anim-shake'
+                        : 'bg-indigo-500 hover:bg-indigo-600 text-white border-4 border-indigo-700'
+                  }">
+                  ${opt}
+                </button>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    // --- CẤP ĐỘ 2: SỐ CỘNG VỚI SỐ ---
+    function renderLevel2(stage, q) {
+      stage.innerHTML = `
+        <div class="w-full max-w-5xl bg-white/95 rounded-3xl p-5 md:p-8 border-4 border-sky-400 shadow-2xl flex flex-col gap-6 anim-pop">
+          <!-- Thanh trạng thái -->
+          <div class="flex items-center justify-between">
+            <span class="px-4 py-1.5 rounded-full bg-sky-100 text-sky-800 font-black text-sm md:text-base">
+              🔢 CẤP ĐỘ 2: SỐ CỘNG VỚI SỐ • CÂU ${state.qIndex + 1}/${level2Questions.length}
+            </span>
+            <button onclick="speakVietnamese('${q.a} cộng ${q.b} bằng mấy?')" class="btn-3d px-3.5 py-1.5 rounded-xl bg-amber-400 text-slate-900 font-black text-sm">
+              🔊 Nghe phép tính
+            </button>
+          </div>
+
+          <!-- Phép tính lớn kèm hai bạn Thỏ cổ vũ -->
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-center my-2">
+            <div class="hidden md:flex md:col-span-2 justify-center">
+              ${svgBlueBunny(110, state.answered)}
+            </div>
+
+            <div class="md:col-span-8 bg-gradient-to-br from-sky-50 to-indigo-50 rounded-3xl py-8 px-4 border-4 border-sky-200 shadow-inner flex items-center justify-center gap-3 sm:gap-5">
+              <div class="w-20 h-20 sm:w-24 sm:h-24 rounded-3xl bg-sky-500 text-white font-black text-5xl sm:text-6xl flex items-center justify-center shadow-lg border-4 border-sky-700">
+                ${q.a}
+              </div>
+              <div class="text-5xl sm:text-6xl font-black text-orange-500">+</div>
+              <div class="w-20 h-20 sm:w-24 sm:h-24 rounded-3xl bg-pink-500 text-white font-black text-5xl sm:text-6xl flex items-center justify-center shadow-lg border-4 border-pink-700">
+                ${q.b}
+              </div>
+              <div class="text-5xl sm:text-6xl font-black text-slate-600">=</div>
+              <div class="w-20 h-20 sm:w-24 sm:h-24 rounded-3xl ${
+                state.answered
+                  ? 'bg-emerald-500 text-white border-4 border-emerald-700 anim-jump'
+                  : 'bg-yellow-200 text-amber-700 border-4 border-dashed border-amber-500 animate-pulse'
+              } font-black text-5xl sm:text-6xl flex items-center justify-center shadow-lg">
+                ${state.answered ? q.ans : '?'}
+              </div>
+            </div>
+
+            <div class="hidden md:flex md:col-span-2 justify-center">
+              ${svgPinkBunny(110, state.answered)}
+            </div>
+          </div>
+
+          <!-- 4 thẻ số đáp án lớn -->
+          <div class="flex flex-wrap items-center justify-center gap-4 md:gap-6">
+            ${q.options.map(opt => {
+              const isCorrect = state.answered && opt === q.ans;
+              const isWrong = state.wrongChoice === opt;
+              return `
+                <button onclick="selectAnswer(${opt})"
+                  class="btn-3d w-24 h-24 md:w-28 md:h-28 rounded-3xl font-black text-4xl md:text-5xl transition-all ${
+                    isCorrect
+                      ? 'bg-emerald-500 text-white border-4 border-emerald-700 scale-110'
+                      : isWrong
+                        ? 'bg-rose-500 text-white border-4 border-rose-700 anim-shake'
+                        : 'bg-orange-500 hover:bg-orange-600 text-white border-4 border-orange-700'
+                  }">
+                  ${opt}
+                </button>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    window.onload = function () {
+      renderGame();
+    };
+  </script>
+</body>
+</html>
